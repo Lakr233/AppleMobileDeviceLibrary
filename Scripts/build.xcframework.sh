@@ -79,7 +79,7 @@ function build_xcframework() {
 
     echo "[*] generating module map..."
     echo "module $NAME {" > module.modulemap
-    for HEADER_FILE in $(find ./include/ -name "*.h" | sort); do
+    for HEADER_FILE in $(find ./include -name "*.h" | sort); do
         if [ -n "$(grep -E "This file is obsolete; please update your software." $HEADER_FILE)" ]; then
             echo "[*] removing obsolete header $HEADER_FILE"
             rm $HEADER_FILE
@@ -87,6 +87,9 @@ function build_xcframework() {
         fi
         if [[ $HEADER_FILE == "./include/"* ]]; then
             HEADER_FILE=${HEADER_FILE#./include/}
+            while [[ $HEADER_FILE == /* ]]; do
+                HEADER_FILE=${HEADER_FILE#/}
+            done
         fi
         echo "    header \"../$HEADER_FILE\"" >> module.modulemap
     done

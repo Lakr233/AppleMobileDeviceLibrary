@@ -72,7 +72,10 @@ while [ "$1" != -o ]; do shift; done
 printf 'fixture archive\n' > "$2"
 EOF
 printf '#!/bin/bash\nexit 0\n' > "$TEST_ROOT/mocks/swift"
-cp "$TEST_ROOT/mocks/swift" "$TEST_ROOT/mocks/swiftformat"
+for tool in swiftformat automake autoconf wget; do
+    cp "$TEST_ROOT/mocks/swift" "$TEST_ROOT/mocks/$tool"
+done
+printf '#!/bin/bash\necho 1\n' > "$TEST_ROOT/mocks/nproc"
 printf '#!/bin/bash\necho 01234567-89AB-CDEF-0123-456789ABCDEF\n' > "$TEST_ROOT/mocks/uuidgen"
 chmod +x "$TEST_ROOT/mocks/"*
 
@@ -131,16 +134,18 @@ EOF
 
 run_packages() {
     local fixture=$1
-    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.universal.sh" > "$TEST_ROOT/universal.log" 2>&1
-    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.xcframework.sh" > "$TEST_ROOT/framework.log" 2>&1
-    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.spm.sh" > "$TEST_ROOT/spm.log" 2>&1
-    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.binpack.sh" > "$TEST_ROOT/binpack.log" 2>&1
+    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.universal.sh" > "$TEST_ROOT/universal.log" 2>&1 || { cat "$TEST_ROOT/universal.log" >&2; exit 1; }
+    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.xcframework.sh" > "$TEST_ROOT/framework.log" 2>&1 || { cat "$TEST_ROOT/framework.log" >&2; exit 1; }
+    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.spm.sh" > "$TEST_ROOT/spm.log" 2>&1 || { cat "$TEST_ROOT/spm.log" >&2; exit 1; }
+    PATH="$TEST_ROOT/mocks:$PATH" TMPDIR="$TEST_ROOT/" bash "$fixture/Scripts/build.binpack.sh" > "$TEST_ROOT/binpack.log" 2>&1 || { cat "$TEST_ROOT/binpack.log" >&2; exit 1; }
 }
 
 materialize "$TEST_ROOT/after"
 run_packages "$TEST_ROOT/after"
 helper="$TEST_ROOT/after/Scripts/payload.notices.sh"
 "$helper" verify "$TEST_ROOT/after/build/build.spm"
+(cd "$TEST_ROOT/after/build/build.spm" && zip -qr9 "$TEST_ROOT/Licenses.zip" Licenses)
+"$helper" verify-zip "$TEST_ROOT/Licenses.zip"
 for archive in "$TEST_ROOT/after/build/build.spm/BinaryTargets/"*.zip; do
     "$helper" verify-zip "$archive" "$(basename "$archive" .zip)"
 done

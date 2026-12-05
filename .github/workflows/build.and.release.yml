@@ -21,9 +21,8 @@ jobs:
           mv build/build.spm/ AppleMobileDeviceLibrary
           mv build/build.binpack/binpack.tar .
           mv src.version AppleMobileDeviceLibrary/.version
-          rm -rf Licenses
-          cp -R AppleMobileDeviceLibrary/Licenses Licenses
-          zip -r9 Licenses.zip Licenses
+          rm -f Licenses.zip
+          (cd AppleMobileDeviceLibrary && zip -r9 ../Licenses.zip Licenses)
           ./Scripts/payload.notices.sh verify-zip Licenses.zip
           cat binpack.tar | gzip > binpack.tar.gz
           ./Scripts/payload.notices.sh verify-tar binpack.tar.gz

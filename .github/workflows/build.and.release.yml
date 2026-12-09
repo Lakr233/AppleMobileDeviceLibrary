@@ -7,7 +7,7 @@ on:
 
 jobs:
   fetch-and-release:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout Source Code
         uses: actions/checkout@v4.1.1

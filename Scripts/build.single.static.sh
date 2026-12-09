@@ -32,7 +32,13 @@ git clone https://github.com/openssl/openssl || true
 pushd openssl
 git clean -fdx -f
 git reset --hard
-git checkout $(wget -q -O- https://api.github.com/repos/openssl/openssl/releases/latest | jq -r '.tag_name')
+OPENSSL_TAG=$(curl -fsSL -o /dev/null -w "%{url_effective}" https://github.com/openssl/openssl/releases/latest | sed 's|.*/tag/\(.*\)|\1|')
+if [[ ! "$OPENSSL_TAG" =~ ^openssl-[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "[!] failed to resolve latest OpenSSL release tag: '$OPENSSL_TAG'" >&2
+    exit 1
+fi
+echo "[*] checking out OpenSSL tag: $OPENSSL_TAG" >&2
+git checkout "$OPENSSL_TAG"
 ./config darwin64-$ARCH-cc --prefix=$BUILD_PREFIX -no-shared no-tests 
 make -j$(nproc)
 make install_sw

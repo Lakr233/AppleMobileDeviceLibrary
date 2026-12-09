@@ -2,6 +2,12 @@ name: Fetch Update and Publish Release
 
 on:
   workflow_dispatch:
+    inputs:
+      force_release:
+        description: "Force publish a new release even if upstream commits are unchanged"
+        required: false
+        type: boolean
+        default: false
   schedule:
     - cron: "4 5 * * *"
 
@@ -25,6 +31,45 @@ jobs:
 
       # now we have AppleMobileDeviceLibrary and binpack.tar.gz at the root of the repository
 
+      - name: Verify XCFramework Module Maps
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERIFY_DIR="$(mktemp -d)"
+          trap 'rm -rf "$VERIFY_DIR"' EXIT
+
+          for ZIP in AppleMobileDeviceLibrary/BinaryTargets/*.zip; do
+            echo "[*] verifying $ZIP"
+            SUBDIR="$VERIFY_DIR/$(basename "$ZIP" .zip)"
+            mkdir -p "$SUBDIR"
+            unzip -q "$ZIP" -d "$SUBDIR"
+
+            MAP_COUNT=0
+            while IFS= read -r MAP_FILE; do
+              MAP_COUNT=$((MAP_COUNT + 1))
+              MAP_DIR="$(dirname "$MAP_FILE")"
+              HEADER_COUNT=0
+              while IFS= read -r REL_HEADER; do
+                HEADER_COUNT=$((HEADER_COUNT + 1))
+                if [ ! -f "$MAP_DIR/$REL_HEADER" ]; then
+                  echo "[!] missing header '$REL_HEADER' referenced by $MAP_FILE" >&2
+                  exit 1
+                fi
+              done < <(sed -nE 's/^[[:space:]]*header[[:space:]]+"([^"]+)".*/\1/p' "$MAP_FILE")
+
+              if [ "$HEADER_COUNT" -eq 0 ]; then
+                echo "[!] no headers declared in $MAP_FILE" >&2
+                exit 1
+              fi
+              echo "    ok: ${MAP_FILE#$SUBDIR/} ($HEADER_COUNT headers)"
+            done < <(find "$SUBDIR" -name "module.modulemap" | sort)
+
+            if [ "$MAP_COUNT" -eq 0 ]; then
+              echo "[!] no module.modulemap found in $ZIP" >&2
+              exit 1
+            fi
+          done
+
       - name: Fetch Lastest Release
         uses: robinraju/release-downloader@v1.8
         with:
@@ -36,6 +81,13 @@ jobs:
 
       - name: Compare Version
         run: |
+          if [ "${{ inputs.force_release }}" == "true" ]; then
+            echo "[*] force_release=true, forcing release"
+            echo "UPDATE_NEEDED=true" >> $GITHUB_ENV
+            rm -f version.lock.txt
+            exit 0
+          fi
+
           if [ -f version.lock.txt ] && [ -f AppleMobileDeviceLibrary/.version ]; then
             if [ "$(cat version.lock.txt)" == "$(cat AppleMobileDeviceLibrary/.version)" ]; then
               echo "[*] version.lock.txt is equal to AppleMobileDeviceLibrary/.version"

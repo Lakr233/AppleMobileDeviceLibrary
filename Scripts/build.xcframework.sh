@@ -85,9 +85,8 @@ function build_xcframework() {
             rm $HEADER_FILE
             continue
         fi
-        if [[ $HEADER_FILE == "./include/"* ]]; then
-            HEADER_FILE=${HEADER_FILE:11}
-        fi
+        HEADER_FILE="${HEADER_FILE#./include/}"
+        HEADER_FILE="${HEADER_FILE#/}"
         echo "    header \"../$HEADER_FILE\"" >> module.modulemap
     done
     echo "    export *" >> module.modulemap

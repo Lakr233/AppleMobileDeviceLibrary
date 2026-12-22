@@ -25,11 +25,11 @@ let package = Package(
             "libtatsu",
             "OpenSSL",
         ]),
-        .binaryTarget(name: "libimobiledevice", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.74C52137-E09D-4788-A6D0-69E8C9967B5D/libimobiledevice.xcframework.zip", checksum: "a81788d53ca71728f2913ed59e10bfcedcb613613d1f922a5eaa40dddf505fd4"),
-        .binaryTarget(name: "libimobiledevice_glue", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.74C52137-E09D-4788-A6D0-69E8C9967B5D/libimobiledevice_glue.xcframework.zip", checksum: "c4cd5104a06b099ac293325d20376b747cdc71b6eeea2fb5d2203c452fcdb212"),
-        .binaryTarget(name: "libplist", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.74C52137-E09D-4788-A6D0-69E8C9967B5D/libplist.xcframework.zip", checksum: "bd857959e157acc0bffd4cc2978b6d509a9aa24bf2d88eb5af555ceafe770342"),
-        .binaryTarget(name: "libtatsu", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.74C52137-E09D-4788-A6D0-69E8C9967B5D/libtatsu.xcframework.zip", checksum: "aa792b98e4ae7cafab857a52199369203c086e3c0110e934ca52820a52dd8798"),
-        .binaryTarget(name: "libusbmuxd", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.74C52137-E09D-4788-A6D0-69E8C9967B5D/libusbmuxd.xcframework.zip", checksum: "730e36dbd3a06754893a1ce8ce50e355e8f433dc958e792fa819e144a0862136"),
+        .binaryTarget(name: "libimobiledevice", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.AF9A0A17-F174-44E3-AAC7-81AD25E5FB9B/libimobiledevice.xcframework.zip", checksum: "5a1c6784911bd80b0b3a815f891a86e01e9250b68417dd0f8d430b3002e9df35"),
+        .binaryTarget(name: "libimobiledevice_glue", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.AF9A0A17-F174-44E3-AAC7-81AD25E5FB9B/libimobiledevice_glue.xcframework.zip", checksum: "c8378f4aa8dc07029eb0cfbb75dc8b401bc334edd23a01f74fe19d99fe84b4b0"),
+        .binaryTarget(name: "libplist", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.AF9A0A17-F174-44E3-AAC7-81AD25E5FB9B/libplist.xcframework.zip", checksum: "8eef1eb9ce49c65f0f5deca84df8b7ff60d4752f0fa90f949d12952da242ab64"),
+        .binaryTarget(name: "libtatsu", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.AF9A0A17-F174-44E3-AAC7-81AD25E5FB9B/libtatsu.xcframework.zip", checksum: "d18ce727129be45b63e0142706c01314ed50d148c3ee32e278dd516a92cd561c"),
+        .binaryTarget(name: "libusbmuxd", url: "https://github.com/Lakr233/AppleMobileDeviceLibrary/releases/download/storage.AF9A0A17-F174-44E3-AAC7-81AD25E5FB9B/libusbmuxd.xcframework.zip", checksum: "9a47d364dd5d7681785d3256cc4c10ed179d85ce6d1e9de222873e657ac0957f"),
     ]
 )
 
